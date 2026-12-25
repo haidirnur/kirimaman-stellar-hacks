@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KirimAman — Trustless Escrow for UMKM on Stellar</title>
+<style>
+ body{font-family:system-ui,sans-serif;background:#0b1220;color:#e8eef7;margin:0;padding:24px}
+ .card{max-width:720px;margin:auto;background:#121c30;border:1px solid #24365a;border-radius:16px;padding:24px}
+ h1{margin:0 0 4px} .sub{color:#9db4d4;margin-bottom:20px}
+ label{display:block;margin:12px 0 4px;color:#9db4d4;font-size:14px}
+ input{width:100%;padding:10px;border-radius:8px;border:1px solid #24365a;background:#0b1220;color:#fff;box-sizing:border-box}
+ button{background:#ffb020;color:#111;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;margin:14px 8px 0 0}
+ button.alt{background:#24365a;color:#e8eef7}
+ pre{background:#0b1220;border:1px solid #24365a;border-radius:10px;padding:14px;white-space:pre-wrap;word-break:break-all;font-size:13px}
+ a{color:#ffb020} .badge{background:#12351f;color:#7ee2a3;padding:2px 8px;border-radius:99px;font-size:12px}
+</style></head><body><div class="card">
+<h1>KirimAman <span class="badge">Stellar testnet</span></h1>
+<div class="sub">Trustless escrow for Indonesian UMKM &amp; online sellers. Buyer locks payment,
+seller claims after delivery, buyer auto-refunds after the deadline if unclaimed.
+No middleman can touch the funds — Stellar claimable-balance predicates enforce it.</div>
+<button id="session">1. Create demo buyer + seller (Friendbot)</button>
+<label>Item</label><input id="item" value="Kopi arabika Gayo 1kg">
+<label>Amount (testnet XLM)</label><input id="amount" value="25">
+<label>Claim window (minutes)</label><input id="minutes" value="30">
+<button id="lock">2. Buyer locks escrow</button>
+<button id="refund" class="alt">Buyer tries early refund (should fail)</button>
+<button id="claim">3. Seller claims after delivery</button>
+<pre id="out">Ready.</pre>
+</div><script>
+let session=null; const out=document.getElementById('out');
+const show=o=>out.innerHTML=JSON.stringify(o,null,2).replace(/(https:\/\/[^\s"]+)/g,'<a href="$1" target="_blank">$1</a>');
+async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});return r.json();}
+document.getElementById('session').onclick=async()=>{out.textContent='Funding testnet accounts...';const r=await post('/api/session');session=r.session;show(r);};
+document.getElementById('lock').onclick=async()=>{out.textContent='Locking escrow on testnet...';show(await post('/api/escrow',{session,item:item.value,amountXlm:amount.value,minutes:+minutes.value}));};
+document.getElementById('refund').onclick=async()=>{out.textContent='Buyer attempting early refund...';show(await post('/api/claim',{session,who:'buyer'}));};
+document.getElementById('claim').onclick=async()=>{out.textContent='Seller claiming...';show(await post('/api/claim',{session,who:'seller'}));};
+</script></body></html>
