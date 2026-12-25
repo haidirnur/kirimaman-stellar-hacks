@@ -1,0 +1,21 @@
+{
+  "name": "kirimaman",
+  "version": "1.0.0",
+  "description": "Trustless escrow for Indonesian UMKM on Stellar claimable balances (testnet)",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "demo": "node src/demo.js",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "type": "module"
+}
